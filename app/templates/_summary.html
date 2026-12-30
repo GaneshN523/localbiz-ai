@@ -1,0 +1,71 @@
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+
+        <p class="stat-label">
+            Total Businesses
+        </p>
+
+        <h2>{{ business_count }}</h2>
+
+        <span class="stat-description">
+            Businesses in workspace
+        </span>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <p class="stat-label">
+            Cities Covered
+        </p>
+
+        <h2>
+            {{ businesses | map(attribute="city") | unique | list | length }}
+        </h2>
+
+        <span class="stat-description">
+            Unique city locations
+        </span>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <p class="stat-label">
+            Business Categories
+        </p>
+
+        <h2>
+            {{ businesses | map(attribute="category") | unique | list | length }}
+        </h2>
+
+        <span class="stat-description">
+            Unique categories
+        </span>
+
+    </div>
+
+</div>
+
+
+<div class="summary-refresh">
+
+    <span>
+        Dashboard data loaded successfully.
+    </span>
+
+    <button
+        class="refresh-button"
+        hx-get="/web/summary"
+        hx-target="#dashboard-summary"
+        hx-swap="innerHTML">
+
+        Refresh statistics
+
+    </button>
+
+</div>

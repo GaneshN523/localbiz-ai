@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Dashboard</h1>
+
+        <p>
+            Welcome to LocalBiz AI.
+            Your local business intelligence workspace.
+        </p>
+    </div>
+
+    <span class="status-indicator">
+        System Online
+    </span>
+
+</div>
+
+
+<div class="section-heading">
+    <h2>Overview</h2>
+    <p>Current workspace statistics</p>
+</div>
+
+
+<div id="dashboard-summary"
+     hx-get="/web/summary"
+     hx-trigger="load"
+     hx-swap="innerHTML">
+
+    <div class="loading">
+        Loading dashboard statistics...
+    </div>
+
+</div>
+
+
+<div class="section-heading recent-heading">
+    <h2>Recent Businesses</h2>
+    <p>Businesses currently available in the workspace</p>
+</div>
+
+
+<div class="business-table-wrapper">
+
+    <table class="business-table">
+
+        <thead>
+            <tr>
+                <th>Business</th>
+                <th>Category</th>
+                <th>City</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for business in businesses %}
+
+            <tr>
+
+                <td>
+                    <strong>{{ business.name }}</strong>
+                </td>
+
+                <td>{{ business.category }}</td>
+
+                <td>{{ business.city }}</td>
+
+                <td>
+                    <span class="business-status">
+                        Available
+                    </span>
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="4">
+                    No businesses available.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}
