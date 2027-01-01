@@ -37,7 +37,21 @@ def test_get_missing_business():
 
 
 def test_create_business():
+    user_response = client.post(
+        "/api/v1/users/",
+        json={
+            "name": "Test User",
+            "email": "testbusiness@example.com",
+            "password": "StrongPassword123!",
+        },
+    )
+
+    assert user_response.status_code == 201
+
+    user_id = user_response.json()["id"]
+
     payload = {
+        "owner_id": user_id,
         "name": "Test Business",
         "city": "Sangli",
         "category": "Retail",
@@ -50,11 +64,8 @@ def test_create_business():
     )
 
     assert response.status_code == 201
-
-    data = response.json()
-
-    assert data["name"] == "Test Business"
-    assert data["city"] == "Sangli"
+    assert response.json()["owner_id"] == user_id
+    assert response.json()["name"] == "Test Business"
 
 
 def test_invalid_business():

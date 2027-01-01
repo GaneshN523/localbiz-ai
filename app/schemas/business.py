@@ -1,44 +1,78 @@
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+from decimal import Decimal
 
 
 class BusinessCreate(BaseModel):
+
+    owner_id: int = Field(gt=0)
+
     name: str = Field(
         min_length=2,
-        max_length=100
+        max_length=150,
     )
 
     city: str = Field(
         min_length=2,
-        max_length=100
+        max_length=100,
     )
 
     category: str = Field(
         min_length=2,
-        max_length=50
+        max_length=100,
     )
 
-    description: str | None = Field(
+    description: str | None = None
+
+
+class BusinessUpdate(BaseModel):
+
+    name: str | None = Field(
         default=None,
-        max_length=500
+        min_length=2,
+        max_length=150,
     )
 
-    @field_validator("name", "city", "category")
-    @classmethod
-    def validate_text(cls, value: str) -> str:
-        value = value.strip()
+    city: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100,
+    )
 
-        if not value:
-            raise ValueError("Field cannot be empty")
+    category: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100,
+    )
 
-        return value
+    price: Decimal = Field(
+        default=None,
+        ge=0,
+        max_digits=10,
+        decimal_places=2,
+    )
+
+    description: str | None = None
 
 
 class BusinessResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+    owner_id: int 
+
     name: str
+
     city: str
+
     category: str
-    description: str | None = None
+
+    description: str | None
+
+    created_at: datetime
+
+    model_config = ConfigDict(
+        from_attributes=True,
+    )

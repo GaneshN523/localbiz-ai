@@ -1,56 +1,71 @@
 
-from app.schemas.business import BusinessCreate
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.business import Business
 
 
 class BusinessRepository:
 
-    def __init__(self):
-        self._businesses = [
-            {
-                "id": 1,
-                "name": "Sangli Food House",
-                "city": "Sangli",
-                "category": "Restaurant",
-                "description": "Local food and dining."
-            },
-            {
-                "id": 2,
-                "name": "Miraj Digital Store",
-                "city": "Miraj",
-                "category": "Electronics",
-                "description": "Electronics and accessories."
-            },
-            {
-                "id": 3,
-                "name": "Kolhapur Fashion Hub",
-                "city": "Kolhapur",
-                "category": "Retail",
-                "description": "Fashion and clothing."
-            }
-        ]
+    def __init__(self, db: Session):
+        self.db = db
 
-        self._next_id = 4
+    def get_all(
+        self,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[Business]:
 
-    def get_all(self) -> list[dict]:
-        return list(self._businesses)
+        statement = (
+            select(Business)
+            .order_by(Business.id)
+            .offset(skip)
+            .limit(limit)
+        )
 
-    def get_by_id(self, business_id: int) -> dict | None:
-        for business in self._businesses:
-            if business["id"] == business_id:
-                return business
+        return list(self.db.scalars(statement).all())
 
-        return None
+    def get_by_id(self, business_id: int) -> Business | None:
 
-    def create(self, data: BusinessCreate) -> dict:
-        business = {
-            "id": self._next_id,
-            **data.model_dump()
-        }
+        return self.db.get(Business, business_id)
 
-        self._businesses.append(business)
-        self._next_id += 1
+    def get_count(self) -> int:
+
+        from sqlalchemy import func
+
+        statement = select(func.count()).select_from(Business)
+
+        return self.db.scalar(statement) or 0
+
+    def create(self, data: dict) -> Business:
+
+        business = Business(**data)
+
+        self.db.add(business)
+
+        self.db.commit()
+
+        self.db.refresh(business)
 
         return business
 
-    def count(self) -> int:
-        return len(self._businesses)
+    def update(
+        self,
+        business: Business,
+        data: dict,
+    ) -> Business:
+
+        for key, value in data.items():
+            setattr(business, key, value)
+
+        self.db.commit()
+
+        self.db.refresh(business)
+
+        return business
+
+    def delete(self, business: Business) -> None:
+
+        self.db.delete(business)
+
+        self.db.commit()
